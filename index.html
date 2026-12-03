@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#702B3A">
+  <meta name="description" content="Aprende, analiza y practica sintaxis de Lengua Castellana desde 1.º ESO hasta 2.º Bachillerato.">
+  <title>Sintaxis en marcha · STEAM 4.0</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Literata:opsz,wght@7..72,600;7..72,700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+  <script src="data.js" defer></script>
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Saltar al contenido</a>
+  <header class="topbar">
+    <a class="brand" href="#" data-nav="inicio" aria-label="Sintaxis en marcha, inicio">
+      <span class="brand-mark" aria-hidden="true"><span></span><span></span><span></span></span>
+      <span><strong>Sintaxis en marcha</strong><small>Lengua Castellana · STEAM 4.0</small></span>
+    </a>
+    <nav class="main-nav" aria-label="Navegación principal">
+      <button class="nav-link active" data-nav="inicio">Inicio</button>
+      <button class="nav-link" data-nav="aprende">Aprende</button>
+      <button class="nav-link" data-nav="practica">Practica</button>
+      <button class="nav-link" data-nav="analiza">Analiza</button>
+      <button class="nav-link" data-nav="retos">Retos</button>
+      <button class="nav-link" data-nav="progreso">Mi progreso</button>
+    </nav>
+    <button class="mobile-menu" id="mobileMenu" aria-label="Mostrar navegación" aria-expanded="false">☰</button>
+  </header>
+
+  <main id="main">
+    <section id="view-inicio" class="view active">
+      <div class="hero">
+        <div class="hero-copy">
+          <span class="eyebrow light">TU ESPACIO PARA ENTENDER LA LENGUA</span>
+          <h1>La sintaxis se<br><em>aprende haciendo.</em></h1>
+          <p>Comprende cómo se construyen las oraciones, practica a tu ritmo y descubre que analizar también es aprender a pensar.</p>
+          <div class="hero-actions">
+            <button class="btn btn-cream" data-nav="practica">Empezar a practicar <span aria-hidden="true">→</span></button>
+            <button class="btn btn-ghost" data-nav="aprende">Explorar contenidos</button>
+          </div>
+          <div class="hero-note"><span class="note-dot"></span> Desde 1.º ESO hasta 2.º de Bachillerato</div>
+        </div>
+        <div class="hero-art" aria-hidden="true">
+          <div class="paper-card paper-back"><span class="paper-label">ORACIÓN</span><div class="fake-line w-80"></div><div class="fake-line w-60"></div><div class="fake-line w-70"></div></div>
+          <div class="paper-card paper-front"><span class="paper-label">ANÁLISIS</span><div class="syntax-node">ORACIÓN</div><div class="syntax-branches"><i></i><i></i></div><div class="syntax-row"><span>SUJETO</span><span>PREDICADO</span></div><div class="syntax-leaves"><b></b><b></b><b></b><b></b></div></div>
+          <span class="spark spark-one">✳</span><span class="spark spark-two">✦</span>
+        </div>
+      </div>
+
+      <section class="section-block">
+        <div class="section-heading"><div><span class="eyebrow">UN RECORRIDO A TU MEDIDA</span><h2>Elige tu nivel</h2><p>Seis etapas, una misma meta: comprender cómo funciona la lengua.</p></div><span class="heading-aside">01 <i>/</i> 06</span></div>
+        <div class="level-grid" id="levelGrid"></div>
+      </section>
+      <section class="home-bottom">
+        <div class="home-prompt"><span class="mini-icon">✎</span><div><strong>¿Prefieres empezar por un tema?</strong><p>Entra directamente a los contenidos y repasa justo lo que necesitas.</p></div><button class="text-button" data-nav="aprende">Ver contenidos <span>→</span></button></div>
+        <div class="home-stats" id="homeStats"></div>
+      </section>
+    </section>
+
+    <section id="view-aprende" class="view">
+      <div class="page-intro"><span class="eyebrow">COMPRENDER ANTES DE ANALIZAR</span><h1>Aprende sintaxis</h1><p>Ideas claras, ejemplos explicados y procedimientos que puedes aplicar en tus propios análisis.</p></div>
+      <div class="toolbar"><label for="learnLevel">Nivel educativo</label><select id="learnLevel"></select><span class="toolbar-note">Elige un contenido para comenzar</span></div>
+      <div class="learn-layout"><aside class="topic-list" id="topicList" aria-label="Temas"></aside><article class="lesson-panel" id="lessonPanel"></article></div>
+    </section>
+
+    <section id="view-practica" class="view">
+      <div class="page-intro"><span class="eyebrow">PRACTICA Y COMPRUEBA LO QUE SABES</span><h1>Entrena paso a paso</h1><p>Ejercicios breves con corrección razonada. Puedes repetirlos para consolidar lo aprendido.</p></div>
+      <div class="practice-controls">
+        <label>Nivel<select id="practiceLevel"></select></label>
+        <label>Contenido<select id="practiceTopic"></select></label>
+        <label>Tipo<select id="practiceType"><option value="all">Todos los ejercicios</option><option value="choice">Elegir respuesta</option><option value="truefalse">Verdadero o falso</option></select></label>
+        <button class="btn btn-primary" id="startPractice">Comenzar práctica</button>
+      </div>
+      <div id="practiceArea" class="practice-area"><div class="empty-state"><span class="empty-icon">✎</span><h2>Tu siguiente paso empieza aquí</h2><p>Selecciona un nivel y un contenido para preparar una sesión de práctica.</p></div></div>
+    </section>
+
+    <section id="view-analiza" class="view">
+      <div class="page-intro"><span class="eyebrow">OBSERVA · DELIMITA · JUSTIFICA</span><h1>Analiza una oración</h1><p>Construye el análisis por partes. La aplicación te acompaña, pero las decisiones son tuyas.</p></div>
+      <div class="analyzer-layout">
+        <div class="analyzer-main">
+          <div class="analyzer-top"><div><span class="eyebrow">ANÁLISIS GUIADO</span><h2>¿Qué función cumple cada grupo?</h2></div><label class="compact-label">Nivel<select id="analyzerLevel"></select></label></div>
+          <div class="sentence-card"><span class="sentence-tag">ORACIÓN DE TRABAJO</span><p id="analyzerSentence">Mi hermana compró un libro ayer.</p><span class="sentence-hint">Lee la oración completa antes de responder.</span></div>
+          <div class="analysis-question" id="analysisQuestion"></div>
+          <div class="analysis-feedback" id="analysisFeedback" aria-live="polite"></div>
+          <div class="analysis-actions"><button class="btn btn-secondary" id="newSentence">Otra oración</button><button class="btn btn-primary" id="checkAnalysis">Comprobar</button></div>
+        </div>
+        <aside class="analyzer-aside"><span class="eyebrow">TU MÉTODO</span><h3>Un análisis sólido empieza por observar.</h3><ol><li><b>Localiza</b><span>Identifica el verbo y los grupos que lo acompañan.</span></li><li><b>Pregunta</b><span>Utiliza pruebas sintácticas adecuadas al caso.</span></li><li><b>Justifica</b><span>Explica por qué asignas esa función.</span></li></ol><div class="tip-box">Recuerda: la función no depende solo del significado. Comprueba la relación sintáctica con el verbo o con el núcleo correspondiente.</div></aside>
+      </div>
+    </section>
+
+    <section id="view-retos" class="view">
+      <div class="page-intro"><span class="eyebrow">UN PASO MÁS ALLÁ</span><h1>Retos de sintaxis</h1><p>Pequeños desafíos para poner a prueba tus estrategias, revisar tus apuntes y aprender de tus propios errores.</p></div>
+      <div class="challenge-grid" id="challengeGrid"></div>
+    </section>
+
+    <section id="view-progreso" class="view">
+      <div class="page-intro"><span class="eyebrow">CADA PRÁCTICA CUENTA</span><h1>Mi progreso</h1><p>Consulta tus sesiones, aciertos y contenidos que puedes seguir reforzando.</p></div>
+      <div id="progressDashboard"></div>
+    </section>
+  </main>
+
+  <footer class="footer"><div class="footer-brand"><span class="footer-mark">S</span><span><strong>Sintaxis en marcha</strong><small>Una herramienta para aprender haciendo</small></span></div><p>Aplicación desarrollada en el marco del Proyecto STEAM 4.0 / Programa de Cooperación Territorial Código Escuela 4.0</p></footer>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+</body>
+</html>
