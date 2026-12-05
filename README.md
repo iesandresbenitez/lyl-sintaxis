@@ -3,7 +3,7 @@
 Aplicación educativa para aprender y practicar sintaxis de Lengua Castellana desde 1.º ESO hasta 2.º Bachillerato.
 
 ## Estado
-Primera versión funcional de la experiencia: navegación por niveles, cápsulas de aprendizaje, práctica autocorregible, analizador guiado, retos y progreso local.
+Versión ampliada: navegación por seis niveles, cápsulas de aprendizaje, banco de 24 ejercicios autocorregibles (cuatro por nivel), constructor sintáctico interactivo con 12 tareas guiadas (dos por nivel), retos y progreso local.
 
 ## Ejecutar
 Abre `index.html` en un navegador. No requiere instalación, servidor, dependencias ni claves externas.
@@ -15,7 +15,8 @@ En el repositorio, ve a **Settings → Pages**, selecciona **Deploy from a branc
 - `index.html`: estructura de la aplicación.
 - `styles.css`: identidad visual STEAM 4.0 y diseño responsive.
 - `data.js`: niveles, contenidos y banco inicial de actividades.
-- `app.js`: navegación, corrección, analizador y progreso.
+- `app.js`: navegación, corrección, constructor de sintagmas y progreso.
+- `tests/validate-data.js`: comprobaciones de integridad del banco de ejercicios y tareas.
 
 ## Criterios didácticos
 La progresión se plantea como una secuencia orientativa. Los contenidos y la terminología deben revisarse y ajustarse a la programación didáctica del centro y al currículo autonómico. La aplicación no sustituye la explicación docente ni pretende imponer un único modelo de análisis en los casos donde existan convenciones distintas.
