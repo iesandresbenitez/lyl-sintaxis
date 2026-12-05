@@ -17,7 +17,7 @@ for (const item of data.exercises) {
   assert.ok(item.options[item.answer] !== undefined, `Respuesta correcta inválida: ${item.id}.`);
 }
 for (const task of data.syntaxTasks) {
-  const words = task.sentence.split(/\\s+/);
+  const words = task.sentence.split(/\s+/);
   const targetIndex = words.findIndex((_, index) => task.target.every((word, offset) => words[index + offset] === word));
   assert.ok(targetIndex >= 0, `El grupo objetivo no aparece seguido en: ${task.sentence}`);
   assert.ok(task.target.includes(task.head), `El núcleo no está dentro del grupo objetivo: ${task.sentence}`);
