@@ -9,7 +9,9 @@ assert.equal(new Set(levelIds).size, 6, "Los niveles no deben repetirse.");
 assert.equal(data.exercises.length, 24, "El banco debe contener 24 ejercicios.");
 for (const level of levelIds) {
   assert.ok(data.exercises.filter(item => item.level === level).length >= 4, `Faltan ejercicios en ${level}.`);
-  assert.equal(data.syntaxTasks.filter(item => item.level === level).length, 2, `Deben existir dos tareas de constructor en ${level}.`);
+  assert.equal(data.syntaxTasks.filter(item => item.level === level).length, 2, `Deben existir dos bases de análisis en ${level}.`);
+  const analysisActivities = data.exercises.filter(item => item.level === level).length + data.syntaxTasks.filter(item => item.level === level).length * 2;
+  assert.ok(analysisActivities >= 8, `El apartado Analiza debe ofrecer al menos ocho actividades por nivel (${level}).`);
 }
 for (const item of data.exercises) {
   assert.ok(levelIds.includes(item.level), `Nivel desconocido en ${item.id}.`);
@@ -23,4 +25,4 @@ for (const task of data.syntaxTasks) {
   assert.ok(task.target.includes(task.head), `El núcleo no está dentro del grupo objetivo: ${task.sentence}`);
   assert.ok(task.phraseType && task.function && task.explanation, `Tarea incompleta: ${task.sentence}`);
 }
-console.log("Validación correcta: 6 niveles, 24 ejercicios y 12 tareas de análisis interactivo.");
+console.log("Validación correcta: 6 niveles, 24 ejercicios y al menos 8 actividades de análisis por nivel.");
