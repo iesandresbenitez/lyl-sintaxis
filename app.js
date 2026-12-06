@@ -36,9 +36,10 @@
   exercises.forEach((q,i)=>{
    const wrong=q.options.find((_,n)=>n!==q.answer);
    const mode=["Localiza","Detecta el error","Comprueba","Justifica"][i%4];
-   const prompt=mode==="Detecta el error"&&wrong
-    ?"Un compañero propone «"+wrong+"». ¿Qué respuesta corrige su análisis? "+q.prompt
-    :q.prompt;
+   const prompt=mode==="Localiza"?"Localiza la respuesta correcta: "+q.prompt
+    :mode==="Detecta el error"&&wrong?"Un compañero ha respondido «"+wrong+"» a esta pregunta: "+q.prompt+" ¿Qué opción es correcta?"
+    :mode==="Comprueba"?"Comprueba la estructura y responde: "+q.prompt
+    :"Responde y revisa después la explicación: "+q.prompt;
    deck.push({id:q.id,mode,sentence:q.sentence||"",prompt,options:[...q.options],answer:q.answer,explain:q.explain});
   });
   return shuffle(deck);
