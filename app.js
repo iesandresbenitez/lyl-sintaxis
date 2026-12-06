@@ -68,7 +68,8 @@
   $$("[data-analysis-answer]").forEach(b=>b.addEventListener("click",()=>{if(state.analyzerAnswered)return;state.analyzerSelected=Number(b.dataset.analysisAnswer);$$("[data-analysis-answer]").forEach(x=>x.classList.toggle("selected",x===b));$("#submitAnalyzer").disabled=false}));
   $("#restartAnalyzer").addEventListener("click",()=>{state.analyzerDeck=makeAnalyzerDeck(level);state.analyzerPos=0;state.analyzerAnswered=false;state.analyzerSelected=null;renderAnalyzer()});
   $("#submitAnalyzer").addEventListener("click",()=>{
-   if(state.analyzerSelected===null||state.analyzerAnswered)return;
+   if(state.analyzerAnswered){state.analyzerPos++;state.analyzerAnswered=false;state.analyzerSelected=null;renderAnalyzer();renderHome();return}
+   if(state.analyzerSelected===null)return;
    state.analyzerAnswered=true;
    const correct=state.analyzerSelected===item.answer;
    state.progress.answered++;if(correct)state.progress.correct++;
@@ -80,7 +81,6 @@
    feedback.innerHTML='<strong>'+(correct?"¡Correcto!":"Vamos a revisarlo.")+'</strong>'+esc(item.explain);
    $("#submitAnalyzer").textContent=state.analyzerPos===deck.length-1?"Ver resultado":"Siguiente actividad →";
    $("#submitAnalyzer").disabled=false;
-   $("#submitAnalyzer").onclick=()=>{state.analyzerPos++;state.analyzerAnswered=false;state.analyzerSelected=null;renderAnalyzer();renderHome()};
    renderHome();
   });
  }
