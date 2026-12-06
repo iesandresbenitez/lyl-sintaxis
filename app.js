@@ -2,7 +2,7 @@
  const D = window.SINTAXIS_DATA;
  const $ = (s,root=document) => root.querySelector(s);
  const $$ = (s,root=document) => [...root.querySelectorAll(s)];
- const state = {view:"inicio",learnLevel:"1eso",lesson:0,practiceLevel:"1eso",practiceTopic:"all",practiceType:"all",questions:[],qIndex:0,selected:null,answered:false,analyzerIndex:0,analyzerChoice:"",builderSelected:[],builderChecked:false,progress:loadProgress()};
+ const state = {view:"inicio",learnLevel:"1eso",lesson:0,practiceLevel:"1eso",practiceTopic:"all",practiceType:"all",questions:[],qIndex:0,selected:null,answered:false,analyzerIndex:0,analyzerChoice:"",analyzerDeck:null,analyzerDeckLevel:"",analyzerPos:0,analyzerAnswered:false,analyzerSelected:null,progress:loadProgress()};
  function loadProgress(){try{return JSON.parse(localStorage.getItem("sintaxis-progress"))||{answered:0,correct:0,sessions:0,byLevel:{},byTopic:{}}}catch{return {answered:0,correct:0,sessions:0,byLevel:{},byTopic:{}}}}
  function save(){try{localStorage.setItem("sintaxis-progress",JSON.stringify(state.progress))}catch{}}
  function esc(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
@@ -10,7 +10,7 @@
  function toast(msg){const t=$("#toast");t.textContent=msg;t.classList.add("show");setTimeout(()=>t.classList.remove("show"),2200)}
  function go(view){state.view=view;$$(".view").forEach(v=>v.classList.toggle("active",v.id==="view-"+view));$$(".nav-link").forEach(b=>b.classList.toggle("active",b.dataset.nav===view));$(".main-nav").classList.remove("open");$("#mobileMenu").setAttribute("aria-expanded","false");if(view==="progreso")renderProgress();if(view==="aprende")renderLesson();if(view==="analiza")renderAnalyzer();window.scrollTo({top:0,behavior:"smooth"})}
  function nav(){document.addEventListener("click",e=>{const b=e.target.closest("[data-nav]");if(b){e.preventDefault();go(b.dataset.nav)}});$("#mobileMenu").addEventListener("click",()=>{const open=$(".main-nav").classList.toggle("open");$("#mobileMenu").setAttribute("aria-expanded",String(open))})}
- function fillLevels(){["learnLevel","practiceLevel","analyzerLevel"].forEach(id=>{$("#"+id).innerHTML=D.levels.map(l=>'<option value="'+l.id+'">'+l.name+'</option>').join("")});$("#learnLevel").value=state.learnLevel;$("#practiceLevel").value=state.practiceLevel;$("#analyzerLevel").value=state.practiceLevel;$("#learnLevel").addEventListener("change",e=>{state.learnLevel=e.target.value;state.lesson=0;renderLesson()});$("#practiceLevel").addEventListener("change",e=>{state.practiceLevel=e.target.value;fillTopics();$("#practiceArea").innerHTML=emptyPractice()});$("#practiceType").addEventListener("change",e=>state.practiceType=e.target.value);$("#practiceTopic").addEventListener("change",e=>{state.practiceTopic=e.target.value;$("#practiceArea").innerHTML=emptyPractice()});$("#analyzerLevel").addEventListener("change",e=>{state.practiceLevel=e.target.value;state.analyzerIndex=0;state.builderSelected=[];renderAnalyzer()})}
+ function fillLevels(){["learnLevel","practiceLevel","analyzerLevel"].forEach(id=>{$("#"+id).innerHTML=D.levels.map(l=>'<option value="'+l.id+'">'+l.name+'</option>').join("")});$("#learnLevel").value=state.learnLevel;$("#practiceLevel").value=state.practiceLevel;$("#analyzerLevel").value=state.practiceLevel;$("#learnLevel").addEventListener("change",e=>{state.learnLevel=e.target.value;state.lesson=0;renderLesson()});$("#practiceLevel").addEventListener("change",e=>{state.practiceLevel=e.target.value;fillTopics();$("#practiceArea").innerHTML=emptyPractice()});$("#practiceType").addEventListener("change",e=>state.practiceType=e.target.value);$("#practiceTopic").addEventListener("change",e=>{state.practiceTopic=e.target.value;$("#practiceArea").innerHTML=emptyPractice()});$("#analyzerLevel").addEventListener("change",e=>{state.analyzerDeckLevel="";state.analyzerPos=0;state.analyzerAnswered=false;state.analyzerSelected=null;renderAnalyzer()})}
  function renderHome(){ $("#levelGrid").innerHTML=D.levels.map((l,i)=>'<button class="level-card" data-level="'+l.id+'"><span class="level-top"><span class="level-number">0'+(i+1)+'</span><span class="level-arrow">↗</span></span><span><strong>'+l.name+'</strong><small>'+l.desc+'</small></span></button>').join("");$$("[data-level]").forEach(b=>b.addEventListener("click",()=>{state.learnLevel=b.dataset.level;$("#learnLevel").value=state.learnLevel;state.lesson=0;go("aprende")}));const p=state.progress;$("#homeStats").innerHTML='<div class="stat"><strong>'+p.answered+'</strong><span>Respuestas</span></div><div class="stat"><strong>'+p.correct+'</strong><span>Aciertos</span></div><div class="stat"><strong>'+Math.round(p.answered?p.correct/p.answered*100:0)+'%</strong><span>Precisión</span></div>'}
  function renderLesson(){const lessons=D.lessons[state.learnLevel];$("#topicList").innerHTML=lessons.map((l,i)=>'<button class="topic-button '+(i===state.lesson?"active":"")+'" data-lesson="'+i+'">'+esc(l.title)+'</button>').join("");$$("[data-lesson]").forEach(b=>b.addEventListener("click",()=>{state.lesson=Number(b.dataset.lesson);renderLesson()}));const l=lessons[state.lesson]||lessons[0];$("#lessonPanel").innerHTML='<span class="eyebrow">'+levelName(state.learnLevel)+' · CONTENIDO '+(state.lesson+1)+'</span><h2>'+esc(l.title)+'</h2><p class="lesson-lead">'+esc(l.lead)+'</p><p>'+esc(l.body)+'</p><div class="example-box"><strong>Ejemplo explicado</strong><br>'+esc(l.example)+'</div><h3>Cómo puedes analizarlo</h3><ol class="procedure-list">'+l.steps.map(s=>'<li>'+esc(s)+'</li>').join("")+'</ol><button class="btn btn-primary" id="practiceFromLesson">Practicar este nivel <span>→</span></button>';$("#practiceFromLesson").addEventListener("click",()=>{state.practiceLevel=state.learnLevel;$("#practiceLevel").value=state.practiceLevel;fillTopics();state.practiceTopic="all";$("#practiceTopic").value="all";go("practica");startPractice()})}
  function fillTopics(){const topics=[...new Set(D.exercises.filter(e=>e.level===state.practiceLevel).map(e=>e.topic))];$("#practiceTopic").innerHTML='<option value="all">Todos los contenidos</option>'+topics.map(t=>'<option value="'+esc(t)+'">'+esc(t)+'</option>').join("");state.practiceTopic="all"}
@@ -19,66 +19,69 @@
  function renderQuestion(){const q=state.questions[state.qIndex];if(!q)return;$("#practiceArea").innerHTML='<article class="question-card"><div class="question-meta"><span>'+esc(levelName(q.level))+' · '+esc(q.topic)+'</span><span>Pregunta '+(state.qIndex+1)+' de '+state.questions.length+'</span></div><div class="progress-track"><div class="progress-fill" style="width:'+((state.qIndex)/state.questions.length*100)+'%"></div></div><h2>'+esc(q.prompt)+'</h2>'+(q.sentence?'<div class="question-sentence">'+esc(q.sentence)+'</div>':'')+'<div class="answer-list">'+q.options.map((o,i)=>'<button class="answer-option" data-answer="'+i+'" '+(state.answered?"disabled":"")+'>'+String.fromCharCode(65+i)+'. '+esc(o)+'</button>').join("")+'</div><div class="feedback" id="questionFeedback" aria-live="polite"></div><div class="question-actions"><button class="btn btn-secondary" id="restartQuestions">Reiniciar</button><button class="btn btn-primary" id="checkAnswer" disabled>Comprobar respuesta</button></div></article>';$$("[data-answer]").forEach(b=>b.addEventListener("click",()=>{if(state.answered)return;state.selected=Number(b.dataset.answer);$$("[data-answer]").forEach(x=>x.classList.toggle("selected",x===b));$("#checkAnswer").disabled=false}));$("#checkAnswer").addEventListener("click",checkAnswer);$("#restartQuestions").addEventListener("click",startPractice)}
  function checkAnswer(){if(state.selected===null||state.answered)return;const q=state.questions[state.qIndex],correct=state.selected===q.answer;state.answered=true;state.progress.answered++;if(correct)state.progress.correct++;state.progress.byLevel[q.level]=(state.progress.byLevel[q.level]||0)+(correct?1:0);state.progress.byTopic[q.topic]=state.progress.byTopic[q.topic]||{total:0,correct:0};state.progress.byTopic[q.topic].total++;if(correct)state.progress.byTopic[q.topic].correct++;save();$$("[data-answer]").forEach((b,i)=>{b.disabled=true;if(i===q.answer)b.classList.add("correct");else if(i===state.selected)b.classList.add("incorrect")});const f=$("#questionFeedback");f.className="feedback show "+(correct?"good":"bad");f.innerHTML='<strong>'+(correct?"¡Muy bien! Respuesta correcta.":"Vamos a revisarlo. La respuesta correcta es: "+esc(q.options[q.answer]))+'</strong>'+esc(q.explain);$("#checkAnswer").textContent=state.qIndex===state.questions.length-1?"Finalizar sesión":"Siguiente ejercicio";$("#checkAnswer").disabled=false;$("#checkAnswer").onclick=()=>{if(state.qIndex<state.questions.length-1){state.qIndex++;state.selected=null;state.answered=false;renderQuestion()}else{renderSessionEnd()}};renderHome()}
  function renderSessionEnd(){const count=state.questions.length,correct=state.questions.filter((q,i)=>false).length;$("#practiceArea").innerHTML='<div class="empty-state"><span class="empty-icon">✦</span><h2>Sesión terminada</h2><p>Has completado '+count+' ejercicios. Lo importante es revisar las explicaciones y volver a practicar aquello que aún cuesta.</p><button class="btn btn-primary" id="again">Repetir la sesión</button> <button class="btn btn-secondary" id="seeProgress">Ver mi progreso</button></div>';$("#again").addEventListener("click",startPractice);$("#seeProgress").addEventListener("click",()=>go("progreso"))}
+ function shuffle(items){const a=[...items];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+ function makeAnalyzerDeck(level){
+  const tasks=(D.syntaxTasks||[]).filter(t=>t.level===level);
+  const exercises=D.exercises.filter(e=>e.level===level);
+  const phraseTypes=["Sintagma nominal (SN)","Sintagma verbal (SV)","Sintagma adjetival (SAdj)","Sintagma adverbial (SAdv)","Sintagma preposicional (SPrep)","Oración subordinada"];
+  const functions=["Sujeto","Predicado","Complemento directo (CD)","Complemento indirecto (CI)","Atributo","Complemento circunstancial (CC)","Complemento del nombre (CN)","Complemento de régimen (CRég)","Complemento predicativo","Complemento agente"];
+  const deck=[];
+  tasks.forEach((t,i)=>{
+   const group=t.target.join(" ");
+   const typeOptions=shuffle([t.phraseType,...phraseTypes.filter(x=>x!==t.phraseType).slice(0,3)]);
+   const functionOptions=shuffle([t.function,...functions.filter(x=>x!==t.function).slice(0,3)]);
+   deck.push({id:level+"-type-"+i,mode:"Clasifica",sentence:t.sentence,prompt:"El grupo «"+group+"» es…",options:typeOptions,answer:typeOptions.indexOf(t.phraseType),explain:t.explanation});
+   deck.push({id:level+"-function-"+i,mode:"Identifica la función",sentence:t.sentence,prompt:"En esta oración, «"+group+"» funciona como…",options:functionOptions,answer:functionOptions.indexOf(t.function),explain:t.explanation});
+  });
+  exercises.forEach((q,i)=>{
+   const wrong=q.options.find((_,n)=>n!==q.answer);
+   const mode=["Localiza","Detecta el error","Comprueba","Justifica"][i%4];
+   const prompt=mode==="Detecta el error"&&wrong
+    ?"Un compañero propone «"+wrong+"». ¿Qué respuesta corrige su análisis? "+q.prompt
+    :q.prompt;
+   deck.push({id:q.id,mode,sentence:q.sentence||"",prompt,options:[...q.options],answer:q.answer,explain:q.explain});
+  });
+  return shuffle(deck);
+ }
  function renderAnalyzer(){
   const level=$("#analyzerLevel").value;
-  const tasks=(D.syntaxTasks||[]).filter(t=>t.level===level);
-  if(!tasks.length){$("#builderArea").innerHTML='<div class="empty-state"><h2>Estamos preparando este nivel</h2><p>Prueba otro curso para utilizar el constructor interactivo.</p></div>';return}
-  const item=tasks[state.analyzerIndex%tasks.length];
-  $("#analyzerSentence").textContent=item.sentence;
-  const words=item.sentence.split(/\s+/);
-  const selected=state.builderSelected;
-  const phrase=selected.length?selected.map(i=>words[i]).join(" "):"Ninguna palabra seleccionada";
-  const typeOptions=["Sintagma nominal (SN)","Sintagma verbal (SV)","Sintagma adjetival (SAdj)","Sintagma adverbial (SAdv)","Sintagma preposicional (SPrep)","Oración subordinada"];
-  const functionOptions=["Sujeto","Predicado","Complemento directo (CD)","Complemento indirecto (CI)","Atributo","Complemento circunstancial (CC)","Complemento del nombre (CN)","Complemento de régimen (CRég)","Complemento predicativo","Término de preposición","Núcleo del predicado"];
-  $("#builderArea").innerHTML=
-   '<div class="builder-intro"><div><span class="eyebrow">CONSTRUCTOR DE SINTAGMAS</span><h3>1. Selecciona las palabras que forman el grupo</h3><p>Pulsa las palabras en el orden en que aparecen. Para corregir la selección, vuelve a pulsar una palabra o utiliza «Limpiar selección».</p></div><span class="builder-step">PASO 1 / 3</span></div>'+
-   '<div class="word-bank" aria-label="Palabras de la oración">'+words.map((w,i)=>'<button type="button" class="word-chip '+(selected.includes(i)?"selected":"")+'" data-word="'+i+'" aria-pressed="'+selected.includes(i)+'">'+esc(w)+'</button>').join("")+'</div>'+
-   '<div class="selection-summary"><span><b>Grupo seleccionado:</b> '+esc(phrase)+'</span><button type="button" class="text-button" id="clearWords">Limpiar selección</button></div>'+
-   '<div class="builder-fields"><label>2. ¿Qué tipo de grupo es?<select id="builderType"><option value="">Selecciona el tipo</option>'+typeOptions.map(x=>'<option>'+x+'</option>').join("")+'</select></label>'+
-   '<label>3. ¿Qué función desempeña?<select id="builderFunction"><option value="">Selecciona la función</option>'+functionOptions.map(x=>'<option>'+x+'</option>').join("")+'</select></label>'+
-   '<label>¿Cuál es su núcleo?<select id="builderHead"><option value="">Selecciona el núcleo</option>'+selected.map(i=>'<option value="'+i+'">'+esc(words[i])+'</option>').join("")+'</select></label></div>'+
-   '<div class="builder-actions"><button type="button" class="btn btn-secondary" id="clearBuilder">Reiniciar respuesta</button><button type="button" class="btn btn-primary" id="checkBuilder">Comprobar análisis</button></div>'+
-   '<div class="builder-feedback" id="builderFeedback" aria-live="polite"></div>'+
-   '<div class="tree-preview"><div class="tree-title"><span class="eyebrow">ESTRUCTURA QUE ESTÁS CONSTRUYENDO</span><strong>Oración</strong></div><div class="tree-branch"><span class="tree-node root-node">ORACIÓN</span><i></i><span class="tree-node '+(state.builderChecked?"tree-complete":"")+'">'+(state.builderChecked?esc(item.phraseType):"Grupo por identificar")+'</span><i></i><span class="tree-node leaf-node">'+(state.builderChecked?esc(item.target.join(" ")):"Palabras del grupo")+'</span></div></div>';
-  if(state.builderChecked){
-   $("#builderFeedback").className="builder-feedback show "+(state.builderCorrect?"good":"bad");
-   $("#builderFeedback").innerHTML=state.builderCorrect?'<strong>¡Análisis correcto!</strong>'+esc(item.explanation):'<strong>Vamos a revisar el análisis.</strong>'+esc(item.explanation);
+  if(state.analyzerDeckLevel!==level){state.analyzerDeckLevel=level;state.analyzerDeck=makeAnalyzerDeck(level);state.analyzerPos=0;state.analyzerAnswered=false;state.analyzerSelected=null}
+  const deck=state.analyzerDeck||[];
+  if(!deck.length){$("#builderArea").innerHTML='<div class="empty-state"><h2>Estamos preparando actividades</h2><p>Prueba otro nivel para continuar.</p></div>';return}
+  if(state.analyzerPos>=deck.length){
+   $("#builderArea").innerHTML='<div class="analysis-finish"><span class="eyebrow">RONDA COMPLETADA</span><h2>Has trabajado todas las actividades de este nivel.</h2><p>Has terminado '+deck.length+' propuestas distintas. Puedes revisar otro nivel o empezar una nueva ronda con el orden mezclado.</p><button class="btn btn-primary" id="newAnalyzerRound">Nueva ronda aleatoria →</button></div>';
+   $("#newAnalyzerRound").addEventListener("click",()=>{state.analyzerDeck=makeAnalyzerDeck(level);state.analyzerPos=0;state.analyzerAnswered=false;state.analyzerSelected=null;renderAnalyzer()});
+   return;
   }
-  $$("[data-word]").forEach(b=>b.addEventListener("click",()=>{if(state.builderChecked)return;const i=Number(b.dataset.word);state.builderSelected=selected.includes(i)?selected.filter(x=>x!==i):[...selected,i].sort((a,b)=>a-b);renderAnalyzer()}));
-  $("#clearWords").addEventListener("click",()=>{state.builderSelected=[];renderAnalyzer()});
-  $("#clearBuilder").addEventListener("click",()=>{state.builderSelected=[];state.builderChecked=false;renderAnalyzer()});
-  $("#checkBuilder").addEventListener("click",()=>{
-   const chosen=state.builderSelected.map(i=>words[i]);
-   const targetOK=JSON.stringify(chosen)===JSON.stringify(item.target);
-   const typeOK=$("#builderType").value===item.phraseType;
-   const functionOK=$("#builderFunction").value===item.function;
-   const headOK=words[Number($("#builderHead").value)]===item.head;
-   if(!selected.length||!$("#builderType").value||!$("#builderFunction").value||!$("#builderHead").value){toast("Completa la selección, el tipo, la función y el núcleo.");return}
-   state.builderChecked=true;state.builderCorrect=targetOK&&typeOK&&functionOK&&headOK;
-   state.progress.answered++;if(state.builderCorrect)state.progress.correct++;
-   state.progress.byTopic["Constructor de sintagmas"]=state.progress.byTopic["Constructor de sintagmas"]||{total:0,correct:0};
-   state.progress.byTopic["Constructor de sintagmas"].total++;if(state.builderCorrect)state.progress.byTopic["Constructor de sintagmas"].correct++;
-   save();renderAnalyzer();
-   const feedback=$("#builderFeedback");
-   if(!state.builderCorrect){
-    const details=[];
-    if(!targetOK)details.push("Delimitación correcta: «"+item.target.join(" ")+"».");
-    if(!typeOK)details.push("Tipo: "+item.phraseType+".");
-    if(!functionOK)details.push("Función: "+item.function+".");
-    if(!headOK)details.push("Núcleo: "+item.head+".");
-    feedback.innerHTML='<strong>Hay decisiones que revisar.</strong>'+esc(details.join(" "))+" "+esc(item.explanation);
-   }
+  const item=deck[state.analyzerPos];
+  $("#analyzerSentence").textContent=item.sentence||"";
+  const progress=Math.round(state.analyzerPos/deck.length*100);
+  $("#builderArea").innerHTML=
+   '<div class="analysis-session-head"><div><span class="eyebrow">ACTIVIDAD '+(state.analyzerPos+1)+' DE '+deck.length+'</span><h3>'+esc(item.mode)+'</h3></div><span class="analysis-counter">'+(state.analyzerPos+1)+' / '+deck.length+'</span></div>'+
+   '<div class="analysis-progress"><span style="width:'+progress+'%"></span></div>'+
+   '<p class="analysis-prompt">'+esc(item.prompt)+'</p>'+
+   '<div class="analysis-options">'+item.options.map((o,i)=>'<button type="button" class="analysis-option" data-analysis-answer="'+i+'" '+(state.analyzerAnswered?"disabled":"")+'>'+String.fromCharCode(65+i)+'. '+esc(o)+'</button>').join("")+'</div>'+
+   '<div class="analysis-feedback" id="analysisFeedback" aria-live="polite"></div>'+
+   '<div class="analysis-actions"><button type="button" class="btn btn-secondary" id="restartAnalyzer">Empezar de nuevo</button><button type="button" class="btn btn-primary" id="submitAnalyzer" disabled>Comprobar</button></div>'+
+   '<p class="analysis-footnote">Las actividades se mezclan y no se repiten dentro de esta ronda. Cada una trabaja una decisión sintáctica concreta.</p>';
+  $$("[data-analysis-answer]").forEach(b=>b.addEventListener("click",()=>{if(state.analyzerAnswered)return;state.analyzerSelected=Number(b.dataset.analysisAnswer);$$("[data-analysis-answer]").forEach(x=>x.classList.toggle("selected",x===b));$("#submitAnalyzer").disabled=false}));
+  $("#restartAnalyzer").addEventListener("click",()=>{state.analyzerDeck=makeAnalyzerDeck(level);state.analyzerPos=0;state.analyzerAnswered=false;state.analyzerSelected=null;renderAnalyzer()});
+  $("#submitAnalyzer").addEventListener("click",()=>{
+   if(state.analyzerSelected===null||state.analyzerAnswered)return;
+   state.analyzerAnswered=true;
+   const correct=state.analyzerSelected===item.answer;
+   state.progress.answered++;if(correct)state.progress.correct++;
+   state.progress.byTopic["Análisis sintáctico"]=state.progress.byTopic["Análisis sintáctico"]||{total:0,correct:0};
+   state.progress.byTopic["Análisis sintáctico"].total++;if(correct)state.progress.byTopic["Análisis sintáctico"].correct++;
+   save();
+   $$("[data-analysis-answer]").forEach((b,i)=>{b.disabled=true;if(i===item.answer)b.classList.add("correct");else if(i===state.analyzerSelected)b.classList.add("incorrect")});
+   const feedback=$("#analysisFeedback");feedback.className="analysis-feedback show "+(correct?"good":"bad");
+   feedback.innerHTML='<strong>'+(correct?"¡Correcto!":"Vamos a revisarlo.")+'</strong>'+esc(item.explain);
+   $("#submitAnalyzer").textContent=state.analyzerPos===deck.length-1?"Ver resultado":"Siguiente actividad →";
+   $("#submitAnalyzer").disabled=false;
+   $("#submitAnalyzer").onclick=()=>{state.analyzerPos++;state.analyzerAnswered=false;state.analyzerSelected=null;renderAnalyzer();renderHome()};
    renderHome();
   });
-  if(state.builderChecked){
-   $("#builderType").value=item.phraseType;$("#builderFunction").value=item.function;
-   const headIndex=words.findIndex((w,i)=>selected.includes(i)&&w===item.head);
-   if(headIndex>=0)$("#builderHead").value=String(headIndex);
-   $("#builderType").disabled=true;$("#builderFunction").disabled=true;$("#builderHead").disabled=true;
-   $("#checkBuilder").disabled=true;$("#clearBuilder").disabled=true;$("#clearWords").disabled=true;
-   const next=document.createElement("button");next.className="btn btn-primary";next.textContent="Siguiente análisis →";next.id="nextBuilder";$("#builderArea").querySelector(".builder-actions").append(next);
-   next.addEventListener("click",()=>{state.analyzerIndex++;state.builderSelected=[];state.builderChecked=false;renderAnalyzer()});
-  }
  }
  function renderChallenges(){$("#challengeGrid").innerHTML=D.challenges.map((c,i)=>'<article class="challenge-card"><span class="challenge-icon">'+c.icon+'</span><h2>'+esc(c.title)+'</h2><p>'+esc(c.desc)+'</p><small class="eyebrow">'+esc(c.level)+'</small><button class="btn btn-secondary" data-challenge="'+i+'">Ver el reto →</button></article>').join("");$$("[data-challenge]").forEach(b=>b.addEventListener("click",()=>{const c=D.challenges[Number(b.dataset.challenge)];$("#challengeModal")?.remove();const modal=document.createElement("div");modal.id="challengeModal";modal.className="modal-backdrop";modal.innerHTML='<section class="modal-card" role="dialog" aria-modal="true" aria-labelledby="modalTitle"><button class="modal-close" aria-label="Cerrar">×</button><span class="eyebrow">RETO PERSONAL</span><h2 id="modalTitle">'+esc(c.title)+'</h2><p>'+esc(c.task)+'</p><button class="btn btn-primary modal-done">Marcar como revisado</button></section>';document.body.append(modal);modal.querySelector(".modal-close").onclick=()=>modal.remove();modal.querySelector(".modal-done").onclick=()=>{modal.remove();toast("¡Buen trabajo! Reto revisado.")};modal.addEventListener("click",e=>{if(e.target===modal)modal.remove()})}))}
  function renderProgress(){const p=state.progress,rate=p.answered?Math.round(p.correct/p.answered*100):0;const rows=Object.entries(p.byTopic||{}).sort((a,b)=>a[0].localeCompare(b[0]));$("#progressDashboard").innerHTML='<div class="progress-overview"><div class="progress-tile"><strong>'+p.answered+'</strong><span>Respuestas realizadas</span></div><div class="progress-tile"><strong>'+p.correct+'</strong><span>Respuestas correctas</span></div><div class="progress-tile"><strong>'+rate+'%</strong><span>Porcentaje de acierto</span></div></div><section class="progress-panel"><h2>Contenidos que has practicado</h2>'+(rows.length?rows.map(([name,v])=>'<div class="progress-row"><span>'+esc(name)+'</span><div class="bar"><i style="width:'+(v.total?Math.round(v.correct/v.total*100):0)+'%"></i></div><strong>'+v.correct+'/'+v.total+'</strong></div>').join(""):'<p class="progress-empty">Todavía no hay resultados. Completa una sesión de práctica para empezar a ver tu evolución.</p>')+'</section><section class="progress-panel"><h2>Tu siguiente paso</h2><p class="progress-empty">Revisa las explicaciones de los contenidos con menor porcentaje de acierto y vuelve a practicar. El progreso se guarda en este navegador.</p><button class="btn btn-secondary" id="resetProgress">Reiniciar mi progreso</button></section>';$("#resetProgress").addEventListener("click",()=>{if(confirm("¿Quieres borrar el progreso guardado en este navegador?")){state.progress={answered:0,correct:0,sessions:0,byLevel:{},byTopic:{}};save();renderProgress();renderHome();toast("Progreso reiniciado.")}})}
