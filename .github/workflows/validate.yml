@@ -2,7 +2,7 @@ name: Validación básica
 
 on:
   push:
-    branches: [main]
+    branches: [main, 'feat/**']
   pull_request:
     branches: [main]
 
@@ -16,6 +16,7 @@ jobs:
         run: |
           node --check app.js
           node --check data.js
+          node tests/validate-data.js
       - name: Verificar archivos principales
         run: |
           test -s index.html
